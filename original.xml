@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WebDynpro xmlns="http://www.sap.com/wd/webdynpro">
+  <View name="OrderListView">
+    <Title>SAPUI5 App</Title>
+    <FormContainer id="searchContainer" width="100%">
+      <FormElement id="searchBarElement">
+        <FlowLayout id="searchFlowLayout">
+          <InputField id="searchField" value="{/SearchTerm}" placeholder="Search" width="auto"/>
+          <Button id="goButton" text="Go" onAction="onActionGo"/>
+        </FlowLayout>
+      </FormElement>
+    </FormContainer>
+
+    <TextView id="filterTitle" text="Filter" design="h2" width="100%"/>
+    <FormContainer id="filterContainer" width="100%">
+      <FormElement id="statusFilterElement">
+        <Label id="statusLabel" text="Status"/>
+        <DropDownByIndex id="statusDropDown" selectedKey="{/SelectedStatus}" width="auto" onSelect="onActionSelectStatus">
+          <Items>
+            <CollectionElement id="statusOptionTemplate" dataSource="{/StatusOptions}">
+              <TextView id="statusOptionText" text="{StatusText}"/>
+            </CollectionElement>
+          </Items>
+        </DropDownByIndex>
+      </FormElement>
+    </FormContainer>
+
+    <Table id="orderTable" dataSource="{/Orders}" width="100%">
+      <Columns>
+        <Column id="colOrderID" text="Order ID">
+          <Template>
+            <TextView id="cellOrderID" text="{ID}"/>
+          </Template>
+        </Column>
+        <Column id="colProduct" text="Product">
+          <Template>
+            <TextView id="cellProduct" text="{Product}"/>
+          </Template>
+        </Column>
+        <Column id="colStatus" text="Status">
+          <Template>
+            <TextView id="cellStatus" text="{Status}"/>
+          </Template>
+        </Column>
+        <Column id="colAmount" text="Amount">
+          <Template>
+            <TextView id="cellAmount" text="{AmountDisplay}"/>
+          </Template>
+        </Column>
+      </Columns>
+    </Table>
+  </View>
+
+  <Controller name="OrderListViewController">
+    <Context>
+      <Node name="SearchTerm" type="string" defaultValue=""/>
+      <Node name="SelectedStatus" type="string" defaultValue="ALL"/>
+      <Node name="StatusOptions" isCollection="true">
+        <Node name="StatusOption">
+          <Attribute name="StatusKey" type="string"/>
+          <Attribute name="StatusText" type="string"/>
+        </Node>
+      </Node>
+      <Node name="Orders" isCollection="true">
+        <Node name="Order">
+          <Attribute name="ID" type="string"/>
+          <Attribute name="Product" type="string"/>
+          <Attribute name="Status" type="string"/>
+          <Attribute name="AmountValue" type="java.math.BigDecimal"/>
+          <Attribute name="AmountCurrency" type="string"/>
+          <Attribute name="AmountDisplay" type="string"/>
+        </Node>
+      </Node>
+    </Context>
+    <Methods>
+      <Method name="wdDoInit">
+        <Code><![CDATA[
+          // Initialize Status Options
+          wdContext.nodeStatusOptions().addElement().setStatusKey("ALL").setStatusText("Status"); // Default placeholder
+          wdContext.nodeStatusOptions().addElement().setStatusKey("IN_PROCESS").setStatusText("In Process");
+          wdContext.nodeStatusOptions().addElement().setStatusKey("SHIPPED").setStatusText("Shipped");
+          wdContext.currentContextElement().setSelectedStatus("ALL");
+
+          // Initialize Orders data
+          wdContext.nodeOrders().addElement().setID("050").setProduct("Lamp").setStatus("In Process").setAmountValue(new java.math.BigDecimal("45.00")).setAmountCurrency("EUR").setAmountDisplay("€ 45,00");
+          wdContext.nodeOrders().addElement().setID("081").setProduct("Phone").setStatus("Shipped").setAmountValue(new java.math.BigDecimal("200.00")).setAmountCurrency("EUR").setAmountDisplay("€ 200,00");
+          wdContext.nodeOrders().addElement().setID("109").setProduct("Tablet").setStatus("Shipped").setAmountValue(new java.math.BigDecimal("300.00")).setAmountCurrency("EUR").setAmountDisplay("€ 300,00");
+          wdContext.nodeOrders().addElement().setID("123").setProduct("Chair").setStatus("In Process").setAmountValue(new java.math.BigDecimal("70.00")).setAmountCurrency("EUR").setAmountDisplay("€ 70,00");
+        ]]></Code>
+      </Method>
+      <Method name="onActionGo">
+        <Parameters>
+          <Parameter name="event" type="com.sap.tc.webdynpro.progmodel.api.IWDEvent"/>
+        </Parameters>
+        <Code><![CDATA[
+          // Logic for search action
+          String searchTerm = wdContext.currentContextElement().getSearchTerm();
+          // In a real application, implement logic to filter the 'Orders' node based on searchTerm.
+          // For example, calling a backend service or filtering the local context.
+          // wdComponentAPI.getMessageManager().reportSuccess("Searching for: " + searchTerm);
+        ]]></Code>
+      </Method>
+      <Method name="onActionSelectStatus">
+        <Parameters>
+          <Parameter name="event" type="com.sap.tc.webdynpro.progmodel.api.IWDEvent"/>
+        </Parameters>
+        <Code><![CDATA[
+          // Logic for status filter action
+          String selectedStatus = wdContext.currentContextElement().getSelectedStatus();
+          // In a real application, implement logic to filter the 'Orders' node based on selectedStatus.
+          // For example, calling a backend service or filtering the local context.
+          // wdComponentAPI.getMessageManager().reportSuccess("Filter by Status: " + selectedStatus);
+        ]]></Code>
+      </Method>
+    </Methods>
+  </Controller>
+</WebDynpro>
